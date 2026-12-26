@@ -92,7 +92,7 @@ export default function Navbar() {
           >
             <Logo className="shrink-0" />
             <nav aria-label="Primary" className="hidden lg:block">
-              <ul className="flex items-center gap-1">
+              <ul className="flex items-center gap-0.5 xl:gap-1">
                 {NAV_LINKS.map((link) => (
                   <li key={link.to}>
                     <NavLink
@@ -100,7 +100,7 @@ export default function Navbar() {
                       end={link.to === '/'}
                       className={({ isActive }) =>
                         cn(
-                          'relative block whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-medium tracking-[-0.01em] transition-colors duration-300',
+                          'relative block whitespace-nowrap rounded-full px-2.5 xl:px-4 py-2 text-[14px] font-medium tracking-[-0.01em] transition-colors duration-300',
                           isActive ? 'text-ink-50' : 'text-ink-200 hover:text-ink-50',
                         )
                       }

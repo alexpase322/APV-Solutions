@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { CheckIcon } from '@phosphor-icons/react';
 import { useMediaQuery } from '../lib/hooks';
 import { EASE_OUT_EXPO } from '../lib/motion';
-import { APP_LINKS, NFC_ORDER_HREF } from '../lib/site';
+import { APP_LINKS, SHOP_PATH } from '../lib/site';
 import { Button } from '../ui/Button';
 import { Aurora, Container, DotField, Eyebrow, SplitText } from '../ui/primitives';
 import { NFC_HERO } from './content';
@@ -58,9 +58,8 @@ export function NfcHero() {
               {NFC_HERO.description}
             </motion.p>
             <motion.div {...heroReveal(0.7)} className="mt-10 flex flex-wrap items-center gap-3">
-              <Button href={NFC_ORDER_HREF} size="lg">
+              <Button to={SHOP_PATH} size="lg">
                 Order your card
-                <span className="sr-only">{' on WhatsApp (opens in a new tab)'}</span>
               </Button>
               <Button to="#how-it-works" variant="secondary" size="lg">
                 How it works

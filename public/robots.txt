@@ -6,5 +6,6 @@ Disallow: /reseller
 Disallow: /activate
 Disallow: /reset-password
 Disallow: /appointment
+Disallow: /shop/success
 
 Sitemap: https://apvsolutions.tech/sitemap.xml

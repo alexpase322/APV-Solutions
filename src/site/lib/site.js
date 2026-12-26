@@ -16,8 +16,10 @@ export const SITE = {
   year: new Date().getFullYear(),
 };
 
-export const NFC_ORDER_HREF =
-  "https://wa.me/18634411687?text=Hi!%20I'd%20like%20to%20order%20an%20APV%20NFC%20business%20card.";
+/** WhatsApp chat with APV with the message already written. */
+export const whatsappHref = (message) => `${SITE.whatsappHref}?text=${encodeURIComponent(message)}`;
+
+export const SHOP_PATH = '/shop';
 
 export const APP_LINKS = { login: '/login' };
 
@@ -26,6 +28,7 @@ export const NAV_LINKS = [
   { label: 'Services', to: '/services' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'NFC Cards', to: '/nfc' },
+  { label: 'Shop', to: SHOP_PATH },
   { label: 'About Us', to: '/about' },
 ];
 

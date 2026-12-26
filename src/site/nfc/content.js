@@ -34,7 +34,7 @@ export const NFC_STEPS = [
   {
     index: '01',
     title: 'Get your card',
-    description: 'Order your NFC card with APV. We create your account and program the card for you on the spot.',
+    description: 'Order it online or directly with APV. We create your account and your card arrives already programmed.',
     tag: 'Programmed by APV',
   },
   {
@@ -85,6 +85,11 @@ export const NFC_FAQ = [
   {
     question: 'Can I order cards for my whole team?',
     answer: 'Yes. Each team member gets their own card and profile. Contact us for team orders.',
+  },
+  {
+    question: 'Can I buy online?',
+    answer:
+      'Yes, with shipping to any address in the United States. You pay on a secure Stripe page and see the shipping cost before paying. Everything in one order is programmed with the same profile.',
   },
 ];
 

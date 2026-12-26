@@ -1,4 +1,4 @@
-import { APP_LINKS, NFC_ORDER_HREF } from '../lib/site';
+import { APP_LINKS, SHOP_PATH } from '../lib/site';
 import { Button } from '../ui/Button';
 import { CtaBand } from '../ui/PageBlocks';
 import { Seo } from '../ui/primitives';
@@ -26,9 +26,8 @@ export default function NfcPage() {
         description={NFC_CTA.description}
         actions={
           <>
-            <Button href={NFC_ORDER_HREF} size="lg">
-              Order on WhatsApp
-              <span className="sr-only">{' (opens in a new tab)'}</span>
+            <Button to={SHOP_PATH} size="lg">
+              Shop NFC products
             </Button>
             <Button to={APP_LINKS.login} variant="secondary" size="lg">
               Log in

@@ -9,6 +9,8 @@ const HomePage = lazy(() => import('./site/pages/HomePage'));
 const ServicesPage = lazy(() => import('./site/pages/ServicesPage'));
 const PortfolioPage = lazy(() => import('./site/pages/PortfolioPage'));
 const NfcPage = lazy(() => import('./site/pages/NfcPage'));
+const ShopPage = lazy(() => import('./site/pages/ShopPage'));
+const ShopSuccessPage = lazy(() => import('./site/pages/ShopSuccessPage'));
 const AboutPage = lazy(() => import('./site/pages/AboutPage'));
 const LegalPage = lazy(() => import('./site/pages/LegalPage'));
 const NotFoundPage = lazy(() => import('./site/pages/NotFoundPage'));
@@ -27,6 +29,8 @@ const AdminCardEditPage = lazy(() => import('./pages/admin/AdminCardEditPage'));
 const ResellersPage = lazy(() => import('./pages/admin/ResellersPage'));
 const ResellerDetailPage = lazy(() => import('./pages/admin/ResellerDetailPage'));
 const RequestsPage = lazy(() => import('./pages/admin/RequestsPage'));
+const OrdersPage = lazy(() => import('./pages/admin/OrdersPage'));
+const StorePage = lazy(() => import('./pages/admin/StorePage'));
 const ResellerPage = lazy(() => import('./pages/reseller/ResellerPage'));
 const ResellerCardEditPage = lazy(() => import('./pages/reseller/ResellerCardEditPage'));
 
@@ -42,6 +46,8 @@ function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/nfc" element={<NfcPage />} />
+              <Route path="/shop" element={<ShopPage />} />
+              <Route path="/shop/success" element={<ShopSuccessPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/legal" element={<LegalPage />} />
               <Route path="*" element={<NotFoundPage />} />
@@ -114,6 +120,22 @@ function App() {
               element={
                 <ProtectedRoute role="superadmin">
                   <RequestsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/orders"
+              element={
+                <ProtectedRoute role="superadmin">
+                  <OrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/store"
+              element={
+                <ProtectedRoute role="superadmin">
+                  <StorePage />
                 </ProtectedRoute>
               }
             />
