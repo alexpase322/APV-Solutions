@@ -6,7 +6,7 @@ import { ActionButton, Alert, CopyButton, Field, Pagination, ProductBadge, input
 import AdminNav from './AdminNav';
 import { api } from '../../lib/api';
 import { formatMoney } from '../../lib/money';
-import { CARRIERS, ORDER_FILTERS, ORDER_STATUS, addressLines, stripePaymentUrl } from '../../lib/orders';
+import { CARRIERS, ORDER_FILTERS, ORDER_STATUS, addressLines, shippingCheckText, stripePaymentUrl } from '../../lib/orders';
 import useNoIndex from '../../hooks/useNoIndex';
 
 const PAID = ['paid', 'shipped', 'refunded'];
@@ -274,6 +274,11 @@ const OrderItem = ({ order, onChange, onShipped }) => {
               )}
             </p>
             <CopyButton value={address.join('\n')} label="Copy address" className="mt-3" />
+            {order.shippingCheck && (
+              <div className="mt-3">
+                <Alert kind="info">{shippingCheckText(order.shippingCheck)}</Alert>
+              </div>
+            )}
           </div>
           <AccountBlock order={order} onChange={onChange} />
         </div>

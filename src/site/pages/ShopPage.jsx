@@ -10,6 +10,7 @@ import { whatsappHref } from '../lib/site';
 import { OrderSummary } from '../shop/OrderSummary';
 import { ProductCard } from '../shop/ProductCard';
 import { canAdd, keepOnly, unitsByType, useCart } from '../shop/cart';
+import { useShippingQuote } from '../shop/shipping';
 import { Aurora, Container, Eyebrow, Seo, SplitText } from '../ui/primitives';
 
 const ORDER_MESSAGE = "Hi! I'd like to order APV NFC products.";
@@ -54,6 +55,8 @@ export default function ShopPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const summaryRef = useRef(null);
+  const zipRef = useRef(null);
+  const [zipMissing, setZipMissing] = useState(false);
   const [summaryVisible, setSummaryVisible] = useState(true);
 
   const lines = useMemo(
@@ -64,6 +67,9 @@ export default function ShopPage() {
   const subtotalCents = lines.reduce((n, { product, qty }) => n + product.priceCents * qty, 0);
   const count = lines.reduce((n, { qty }) => n + qty, 0);
   const hasProducts = status === 'ready' && catalog.products.length > 0;
+  const freeShipping = Boolean(catalog) && catalog.freeShippingCents !== null && subtotalCents >= catalog.freeShippingCents;
+  const askZip = Boolean(catalog?.enabled && catalog.zipShipping) && count > 0 && !freeShipping;
+  const shipping = useShippingQuote(askZip);
 
   // Phones: a bar at the bottom leads to the order while the summary is off screen
   useEffect(() => {
@@ -86,19 +92,33 @@ export default function ShopPage() {
   }, []);
 
   const checkout = async () => {
+    if (askZip && !shipping.quote) {
+      setZipMissing(true);
+      if (shipping.error) shipping.refresh(); // it may have been a connection problem
+      zipRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setError('');
     try {
       const { url } = await api('/api/public/store/checkout', {
         method: 'POST',
         auth: false,
-        body: { items: lines.map(({ product, qty }) => ({ productId: product.id, qty })), expectedSubtotalCents: subtotalCents },
+        body: {
+          items: lines.map(({ product, qty }) => ({ productId: product.id, qty })),
+          expectedSubtotalCents: subtotalCents,
+          ...(askZip ? { zip: shipping.quote.zip, expectedShippingCents: shipping.quote.amountCents } : {}),
+        },
       });
       window.location.assign(url);
     } catch (err) {
       setError(err.message);
       setBusy(false);
-      if (err.status === 409) reload(); // a price or product changed: show the current ones
+      if (err.status === 409) {
+        // A price, a product or the shipping cost changed: show the current ones
+        reload();
+        shipping.refresh();
+      }
     }
   };
 
@@ -195,6 +215,9 @@ export default function ShopPage() {
                   lines={lines}
                   units={units}
                   subtotalCents={subtotalCents}
+                  shipping={shipping}
+                  zipRef={zipRef}
+                  zipMissing={zipMissing}
                   busy={busy}
                   error={error}
                   onCheckout={checkout}

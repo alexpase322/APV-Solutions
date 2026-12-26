@@ -1,6 +1,8 @@
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircleIcon, LockSimpleIcon, ShoppingBagIcon, TruckIcon, WhatsappLogoIcon } from '@phosphor-icons/react';
 import { deliveryLabel, formatMoney } from '../../lib/money';
+import { cn } from '../lib/cn';
 import { SITE, whatsappHref } from '../lib/site';
 import { QuantityStepper } from './QuantityStepper';
 import { canAdd } from './cart';
@@ -50,11 +52,54 @@ function ShippingRows({ rates, free }) {
   );
 }
 
+/** ZIP code of the customer and what USPS charges to get there. */
+function ZipShipping({ shipping, inputRef, missing }) {
+  const id = useId();
+  const { zip, setZip, quote, loading } = shipping;
+  const error = shipping.error || (missing && !zip ? 'Enter your ZIP code to see the shipping cost.' : missing && zip.length < 5 ? 'A ZIP code has 5 digits.' : '');
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <label htmlFor={id} className="text-ink-200">
+          Ship to ZIP code
+        </label>
+        <input
+          id={id}
+          ref={inputRef}
+          value={zip}
+          onChange={(e) => setZip(e.target.value)}
+          inputMode="numeric"
+          autoComplete="shipping postal-code"
+          placeholder="33602"
+          aria-invalid={Boolean(error)}
+          aria-describedby={`${id}-result`}
+          className={cn(
+            'nums h-11 w-28 rounded-xl border bg-ink-900/60 px-3.5 text-right text-base text-ink-50 outline-none transition-colors placeholder:text-ink-300 focus:ring-2',
+            error ? 'border-red-400/50 focus:ring-red-400/20' : 'border-white/15 focus:border-sage-300/60 focus:ring-sage-300/20',
+          )}
+        />
+      </div>
+      <div id={`${id}-result`} aria-live="polite">
+        {error && <p className="text-sm leading-relaxed text-red-200">{error}</p>}
+        {loading && <p className="text-sm text-ink-200">Checking the USPS price…</p>}
+        {quote && (
+          <>
+            <ShippingRows rates={[quote]} />
+            <p className="mt-2 text-[13px] leading-relaxed text-ink-200">Use this same ZIP code in your address when you pay.</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Your order: lines, shipping and the button to Stripe (or to WhatsApp while online payments are off). */
-export function OrderSummary({ catalog, lines, units, subtotalCents, busy, error, onCheckout }) {
-  const { enabled, freeShippingCents, shippingRates, maxUnits } = catalog;
+export function OrderSummary({ catalog, lines, units, subtotalCents, shipping, zipRef, zipMissing, busy, error, onCheckout }) {
+  const { enabled, freeShippingCents, zipShipping, maxUnits } = catalog;
   const freeShipping = freeShippingCents !== null && subtotalCents >= freeShippingCents;
-  const cheapest = shippingRates[0];
+  const askZip = Boolean(zipShipping) && !freeShipping;
+  const rates = zipShipping ? [zipShipping] : catalog.shippingRates;
+  const cheapest = askZip ? shipping.quote : rates[0]; // null until the ZIP code is known
   const atLimit = lines.some(({ product }) => !canAdd(product, units, maxUnits));
 
   if (!lines.length) {
@@ -102,15 +147,15 @@ export function OrderSummary({ catalog, lines, units, subtotalCents, busy, error
           <span className="text-ink-200">Subtotal</span>
           <span className="nums text-ink-50">{formatMoney(subtotalCents)}</span>
         </p>
-        {enabled && <ShippingRows rates={shippingRates} free={freeShipping} />}
+        {enabled && (askZip ? <ZipShipping shipping={shipping} inputRef={zipRef} missing={zipMissing} /> : <ShippingRows rates={rates} free={freeShipping} />)}
         {enabled && (
           <p className="flex items-baseline justify-between gap-4 border-t border-white/[0.07] pt-4">
             <span className="font-medium text-ink-50">
-              Total
-              {shippingRates.length > 1 && <span className="block text-[13px] font-normal text-ink-200">with {cheapest.name}</span>}
+              {cheapest ? 'Total' : 'Total before shipping'}
+              {rates.length > 1 && <span className="block text-[13px] font-normal text-ink-200">with {cheapest.name}</span>}
             </span>
             <span className="nums text-2xl font-semibold tracking-[-0.03em] text-ink-50">
-              {formatMoney(subtotalCents + (freeShipping ? 0 : cheapest.amountCents))}
+              {formatMoney(subtotalCents + (freeShipping || !cheapest ? 0 : cheapest.amountCents))}
             </span>
           </p>
         )}
@@ -127,7 +172,7 @@ export function OrderSummary({ catalog, lines, units, subtotalCents, busy, error
           <button
             type="button"
             onClick={onCheckout}
-            disabled={busy}
+            disabled={busy || (askZip && shipping.loading)}
             className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-sage-300 px-6 text-base font-medium text-ink-950 transition-colors hover:bg-sage-200 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60"
           >
             <LockSimpleIcon weight="fill" className="size-[18px]" aria-hidden="true" />

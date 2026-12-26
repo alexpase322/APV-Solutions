@@ -1,3 +1,5 @@
+import { formatMoney } from './money.js';
+
 /** Order states as the admin sees them (API: APV-back → src/models/Order.js). */
 export const ORDER_STATUS = {
   pending: { label: 'Checkout open', cls: 'border-white/10 bg-white/[0.04] text-ink-200' },
@@ -26,3 +28,7 @@ export const addressLines = (a) =>
 
 export const stripePaymentUrl = (order) =>
   order.stripe?.paymentIntentId ? `https://dashboard.stripe.com/${order.livemode ? '' : 'test/'}payments/${order.stripe.paymentIntentId}` : null;
+
+/** The customer got a shipping price for one ZIP code and then typed an address in another USPS zone. */
+export const shippingCheckText = ({ quotedZip, actualZip, differenceCents }) =>
+  `Shipping was charged for ZIP code ${quotedZip}, but this address is in ${actualZip}. Your label costs about ${formatMoney(Math.abs(differenceCents))} ${differenceCents > 0 ? 'more' : 'less'} than what they paid.`;

@@ -7,12 +7,14 @@ import AdminNav from './AdminNav';
 import { api, uploadImage } from '../../lib/api';
 import { deliveryLabel, formatMoney, moneyInput, parseMoney } from '../../lib/money';
 import { PRODUCTS } from '../../lib/products';
+import { USPS_PRICE_LIST, USPS_ZONES } from '../../lib/usps';
 import { ProductArt } from '../../site/shop/ProductArt';
 import useNoIndex from '../../hooks/useNoIndex';
 
 const primaryButton =
   'inline-flex items-center gap-2 rounded-full bg-sage-300 px-5 py-2.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-sage-200 disabled:opacity-60';
 const MAX_RATES = 4;
+const hasShipping = (settings) => settings.shippingMode === 'zip' || settings.shippingRates.length > 0;
 
 /** What is still missing before the shop can take payments. */
 const Checklist = ({ store }) => {
@@ -25,9 +27,9 @@ const Checklist = ({ store }) => {
       text: payments.enabled ? (payments.testMode ? 'Payments are simulated. Switch to the live keys to charge for real.' : '') : payments.problem,
     },
     {
-      done: settings.shippingRates.length > 0,
-      title: 'Shipping options',
-      text: settings.shippingRates.length ? '' : 'Add at least one below. Without it the shop only takes orders by WhatsApp.',
+      done: hasShipping(settings),
+      title: settings.shippingMode === 'zip' ? 'Shipping by ZIP code' : 'Shipping options',
+      text: hasShipping(settings) ? '' : 'Choose how you charge it below. Without it the shop only takes orders by WhatsApp.',
     },
     {
       done: published > 0,
@@ -309,7 +311,66 @@ const ProductsSection = ({ store, reload }) => {
 let rateKey = 0;
 const rateToForm = (r) => ({ key: (rateKey += 1), name: r.name, amount: moneyInput(r.amountCents), minDays: r.minDays ?? '', maxDays: r.maxDays ?? '' });
 
-const ShippingSection = ({ settings, reload }) => {
+const SHIPPING_MODES = [
+  { id: 'zip', title: 'USPS price by ZIP code', text: 'The customer types their ZIP code in the cart and pays what the label costs you.' },
+  { id: 'flat', title: 'Fixed price', text: 'The same options and prices for the whole country.' },
+];
+
+/** One price per USPS zone: what an online label costs from Tampa. */
+const ZonePrices = ({ form, onChange }) => {
+  const small = `${inputClass} nums px-3`;
+  const setPrice = (i, value) => onChange({ ...form, prices: form.prices.map((p, x) => (x === i ? value : p)) });
+  return (
+    <div className="space-y-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_6rem_6rem]">
+        <div className="col-span-2 sm:col-span-1">
+          <Field id="zip-name" label="Name">
+            <input id="zip-name" className={inputClass} value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })} maxLength={60} required />
+          </Field>
+        </div>
+        <Field id="zip-min" label="Min. days">
+          <input id="zip-min" className={small} type="number" min={1} max={90} value={form.minDays} onChange={(e) => onChange({ ...form, minDays: e.target.value })} />
+        </Field>
+        <Field id="zip-max" label="Max. days">
+          <input id="zip-max" className={small} type="number" min={1} max={90} value={form.maxDays} onChange={(e) => onChange({ ...form, maxDays: e.target.value })} />
+        </Field>
+      </div>
+      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {USPS_ZONES.map(({ zone, places }, i) => (
+          <li key={zone} className="flex items-center justify-between gap-3">
+            <label htmlFor={`zone-${zone}`} className="min-w-0 text-sm">
+              <span className="block font-medium text-ink-50">Zone {zone}</span>
+              <span className="block text-xs text-ink-200">{places}</span>
+            </label>
+            <div className="relative w-28 flex-shrink-0">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-300" aria-hidden="true">
+                $
+              </span>
+              <input id={`zone-${zone}`} className={`${small} pl-7`} inputMode="decimal" value={form.prices[i]} onChange={(e) => setPrice(i, e.target.value)} required />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs leading-relaxed text-ink-200">
+        Zones are counted from Tampa (ZIP codes 336). These are the prices of a label bought online for a package under 1 lb. USPS changes them a few times a year: update them from the{' '}
+        <a href={USPS_PRICE_LIST} target="_blank" rel="noopener noreferrer" className="font-medium text-sage-300 underline-offset-4 hover:underline">
+          official price list
+        </a>{' '}
+        (USPS Ground Advantage, Commercial, row “15.999 oz”).
+      </p>
+    </div>
+  );
+};
+
+const ShippingSection = ({ store, reload }) => {
+  const { settings } = store;
+  const [mode, setMode] = useState(settings.shippingMode);
+  const [zip, setZip] = useState(() => ({
+    name: settings.zipRate.name,
+    minDays: settings.zipRate.minDays ?? '',
+    maxDays: settings.zipRate.maxDays ?? '',
+    prices: settings.zipRate.pricesCents.map(moneyInput),
+  }));
   const [freeOn, setFreeOn] = useState(settings.freeShippingCents !== null);
   const [freeFrom, setFreeFrom] = useState(moneyInput(settings.freeShippingCents ?? 5000));
   const [rates, setRates] = useState(() => settings.shippingRates.map(rateToForm));
@@ -324,16 +385,25 @@ const ShippingSection = ({ settings, reload }) => {
     setSaved(false);
     const freeShippingCents = freeOn ? parseMoney(freeFrom) : null;
     if (freeOn && freeShippingCents === null) return setError('Write the free shipping amount like 50 or 49.99.');
-    const shippingRates = [];
-    for (const r of rates) {
-      const amountCents = parseMoney(r.amount);
-      if (amountCents === null) return setError(`Write the price of “${r.name || 'the shipping option'}” like 5.99.`);
-      shippingRates.push({ name: r.name, amountCents, minDays: Number(r.minDays) || null, maxDays: Number(r.maxDays) || null });
+    // Only the chosen way of charging is edited; the other one stays as it was saved
+    let { shippingRates, zipRate } = settings;
+    if (mode === 'zip') {
+      const pricesCents = zip.prices.map(parseMoney);
+      const wrong = pricesCents.findIndex((p) => !p);
+      if (wrong >= 0) return setError(`Write the price of zone ${wrong + 1} like 8.24.`);
+      zipRate = { name: zip.name, minDays: Number(zip.minDays) || null, maxDays: Number(zip.maxDays) || null, pricesCents };
+    } else {
+      shippingRates = [];
+      for (const r of rates) {
+        const amountCents = parseMoney(r.amount);
+        if (amountCents === null) return setError(`Write the price of “${r.name || 'the shipping option'}” like 5.99.`);
+        shippingRates.push({ name: r.name, amountCents, minDays: Number(r.minDays) || null, maxDays: Number(r.maxDays) || null });
+      }
     }
     setBusy(true);
     setError('');
     try {
-      await api('/api/admin/store/settings', { method: 'PUT', body: { freeShippingCents, shippingRates } });
+      await api('/api/admin/store/settings', { method: 'PUT', body: { freeShippingCents, shippingMode: mode, shippingRates, zipRate } });
       await reload();
       setSaved(true);
     } catch (err) {
@@ -344,9 +414,26 @@ const ShippingSection = ({ settings, reload }) => {
   };
 
   const small = `${inputClass} nums px-3`;
+  const opensShop =
+    store.payments.enabled && store.products.some((p) => p.active) && !hasShipping(settings) && hasShipping({ shippingMode: mode, shippingRates: rates });
   return (
-    <Section title="Shipping" description="United States addresses only. The customer picks one of these options when paying.">
+    <Section title="Shipping" description="United States addresses only.">
       <form onSubmit={submit} className="space-y-5">
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="sr-only">How shipping is charged</legend>
+          {SHIPPING_MODES.map((m) => (
+            <label
+              key={m.id}
+              className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-colors ${mode === m.id ? 'border-sage-300/50 bg-sage-300/[0.06]' : 'border-white/[0.07] bg-white/[0.02] hover:border-white/20'}`}
+            >
+              <input type="radio" name="shipping-mode" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id)} className="mt-1 size-4 flex-shrink-0 accent-sage-300" />
+              <span>
+                <span className="block text-sm font-medium text-ink-50">{m.title}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-ink-200">{m.text}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2.5 text-sm font-medium text-ink-50">
             <input type="checkbox" className="size-4 accent-sage-300" checked={freeOn} onChange={(e) => setFreeOn(e.target.checked)} />
@@ -358,10 +445,14 @@ const ShippingSection = ({ settings, reload }) => {
             </span>
             <input aria-label="Free shipping from (USD)" inputMode="decimal" className={`${small} pl-7`} value={freeFrom} onChange={(e) => setFreeFrom(e.target.value)} disabled={!freeOn} />
           </div>
-          <p className="basis-full text-xs text-ink-200">From that amount the cheapest option costs $0. The others stay available as a paid upgrade.</p>
+          <p className="basis-full text-xs text-ink-200">
+            {mode === 'zip' ? 'From that amount the customer pays no shipping and you pay the label.' : 'From that amount the cheapest option costs $0. The others stay available as a paid upgrade.'}
+          </p>
         </div>
 
-        <div className="space-y-3">
+        {mode === 'zip' && <ZonePrices form={zip} onChange={setZip} />}
+
+        <div className={mode === 'flat' ? 'space-y-3' : 'hidden'}>
           {rates.length === 0 && <p className="text-sm text-ink-200">No shipping options yet. Add the flat rate you charge for small orders.</p>}
           {rates.map((r) => (
             <div key={r.key} className="grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 sm:grid-cols-[1fr_7rem_6rem_6rem_auto] sm:items-end">
@@ -398,11 +489,16 @@ const ShippingSection = ({ settings, reload }) => {
 
         <Alert>{error}</Alert>
         {saved && <Alert kind="success">Shipping saved.</Alert>}
+        {opensShop && (
+          <Alert kind="info">
+            Saving this opens the shop: customers will be able to pay online{store.payments.testMode ? ' in test mode' : ' with real cards'}.
+          </Alert>
+        )}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy} className={primaryButton}>
             {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />} Save shipping
           </button>
-          {rates.length < MAX_RATES && (
+          {mode === 'flat' && rates.length < MAX_RATES && (
             <ActionButton icon={Plus} onClick={() => setRates((list) => [...list, rateToForm({ name: '', amountCents: null })])}>
               Add option
             </ActionButton>
@@ -451,7 +547,7 @@ const StorePage = () => {
           <>
             <Checklist store={state.store} />
             <ProductsSection store={state.store} reload={reload} />
-            <ShippingSection settings={state.store.settings} reload={reload} />
+            <ShippingSection store={state.store} reload={reload} />
           </>
         )}
       </main>
