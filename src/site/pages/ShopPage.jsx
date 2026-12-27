@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowDownIcon, InfoIcon, WhatsappLogoIcon } from '@phosphor-icons/react';
 import { api } from '../../lib/api';
@@ -9,8 +10,10 @@ import { EASE_OUT_EXPO } from '../lib/motion';
 import { whatsappHref } from '../lib/site';
 import { OrderSummary } from '../shop/OrderSummary';
 import { ProductCard } from '../shop/ProductCard';
+import { ShopReviews } from '../shop/ShopReviews';
 import { canAdd, keepOnly, unitsByType, useCart } from '../shop/cart';
 import { useShippingQuote } from '../shop/shipping';
+import { useReviews } from '../reviews/useReviews';
 import { Aurora, Container, Eyebrow, Seo, SplitText } from '../ui/primitives';
 
 const ORDER_MESSAGE = "Hi! I'd like to order APV NFC products.";
@@ -58,6 +61,9 @@ export default function ShopPage() {
   const zipRef = useRef(null);
   const [zipMissing, setZipMissing] = useState(false);
   const [summaryVisible, setSummaryVisible] = useState(true);
+  const reviewsRef = useRef(null);
+  const [reviewsOf, setReviewsOf] = useState(null); // product whose reviews are listed; null = all
+  const reviews = useReviews({ product: reviewsOf?.id });
 
   const lines = useMemo(
     () => (catalog?.products || []).filter((p) => cart[p.id]).map((product) => ({ product, qty: cart[product.id] })),
@@ -122,6 +128,11 @@ export default function ShopPage() {
     }
   };
 
+  const showReviews = (product) => {
+    setReviewsOf(product);
+    reviewsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const goToSummary = () => summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
@@ -149,7 +160,10 @@ export default function ShopPage() {
             className="mt-5 text-[clamp(2.4rem,5vw,4.25rem)] font-semibold leading-[1] tracking-[-0.045em] text-ink-50"
           />
           <motion.p {...rise(0.35)} className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-200">
-            Pick your NFC products. We program them with your digital profile before shipping, and you get an email to activate your account and fill it in.
+            Pick your NFC products. We program them with your digital profile before shipping, and you get an email to activate your account and fill it in.{' '}
+            <Link to="/nfc#demo" className="font-medium text-sage-300 underline decoration-sage-300/40 underline-offset-[5px] transition-colors hover:text-sage-200">
+              Try the demo
+            </Link>
           </motion.p>
         </header>
 
@@ -179,7 +193,13 @@ export default function ShopPage() {
                     const kit = product.contents.reduce((n, c) => n + c.qty, 0) > 1;
                     return (
                       <li key={product.id} className={cn(kit && 'sm:col-span-2')}>
-                        <ProductCard product={product} qty={cart[product.id] || 0} canAddMore={canAdd(product, units, catalog.maxUnits)} />
+                        <ProductCard
+                          product={product}
+                          qty={cart[product.id] || 0}
+                          canAddMore={canAdd(product, units, catalog.maxUnits)}
+                          rating={reviews.products[product.id]}
+                          onShowReviews={() => showReviews(product)}
+                        />
                       </li>
                     );
                   })}
@@ -226,6 +246,8 @@ export default function ShopPage() {
             </div>
           )}
         </div>
+
+        {hasProducts && <ShopReviews ref={reviewsRef} reviews={reviews} product={reviewsOf} onShowAll={() => setReviewsOf(null)} />}
       </Container>
 
       {showBar && (

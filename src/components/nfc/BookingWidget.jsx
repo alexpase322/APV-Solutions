@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarCheck, CalendarDays, CalendarPlus, ChevronDown, Clock, Loader2, Mail, X } from 'lucide-react';
 import { api } from '../../lib/api';
 import {
@@ -16,6 +16,15 @@ const PAGE_DAYS = 14;
 const fieldClass =
   'w-full px-4 py-2.5 rounded-xl border bg-white text-[#263646] placeholder:text-gray-400 outline-none transition-all border-gray-200 focus:border-[#94A378] focus:ring-2 focus:ring-[#94A378]/20 dark:bg-white/5 dark:border-white/15 dark:text-gray-100 dark:placeholder:text-gray-500';
 
+/** Free times and bookings of a real card, through the API. */
+const cardService = (code) => ({
+  availability: (from) => {
+    const qs = new URLSearchParams({ days: String(PAGE_DAYS), ...(from ? { from } : {}) });
+    return api(`/api/public/cards/${encodeURIComponent(code)}/availability?${qs}`, { auth: false });
+  },
+  book: (body) => api(`/api/public/cards/${encodeURIComponent(code)}/appointments`, { method: 'POST', auth: false, body }),
+});
+
 /**
  * Appointment booking on the public card: pick a day → a time → your details → confirmed.
  *
@@ -23,8 +32,11 @@ const fieldClass =
  * @param {object} props.booking  Public booking info from the API (title, duration, timezone, locationType…)
  * @param {string} props.accent   Card accent color (#rrggbb)
  * @param {string} props.onAccent Readable text color on the accent
+ * @param {object} [props.service] Replaces the API (the demo on the website, where nothing is sent)
+ * @param {object} [props.visitor] { name, email } already written in the form
  */
-const BookingWidget = ({ code, booking, accent, onAccent }) => {
+const BookingWidget = ({ code, booking, accent, onAccent, service, visitor }) => {
+  const bookings = useMemo(() => service ?? cardService(code), [service, code]);
   const tz = booking.timezone;
   const localTz = visitorTimeZone();
   const showLocal = localTz && localTz !== tz;
@@ -37,7 +49,7 @@ const BookingWidget = ({ code, booking, accent, onAccent }) => {
   const [done, setDone] = useState(false); // no more days to load
   const [date, setDate] = useState(null);
   const [slot, setSlot] = useState(null);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', note: '', website: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', note: '', website: '', ...visitor });
   const [sending, setSending] = useState(false);
   const [booked, setBooked] = useState(null);
 
@@ -46,8 +58,7 @@ const BookingWidget = ({ code, booking, accent, onAccent }) => {
       setLoading(true);
       setError('');
       try {
-        const qs = new URLSearchParams({ days: String(PAGE_DAYS), ...(from ? { from } : {}) });
-        const data = await api(`/api/public/cards/${encodeURIComponent(code)}/availability?${qs}`, { auth: false });
+        const data = await bookings.availability(from);
         setDays((prev) => {
           const next = replace ? data.days : [...prev, ...data.days.filter((d) => !prev.some((p) => p.date === d.date))];
           return next;
@@ -61,7 +72,7 @@ const BookingWidget = ({ code, booking, accent, onAccent }) => {
         setLoading(false);
       }
     },
-    [code]
+    [bookings]
   );
 
   // First open: load the first two weeks and preselect the first day with free times
@@ -90,11 +101,7 @@ const BookingWidget = ({ code, booking, accent, onAccent }) => {
     setSending(true);
     setError('');
     try {
-      const data = await api(`/api/public/cards/${encodeURIComponent(code)}/appointments`, {
-        method: 'POST',
-        auth: false,
-        body: { start: slot.start, ...form },
-      });
+      const data = await bookings.book({ start: slot.start, ...form });
       setBooked({ ...data, email: form.email });
     } catch (err) {
       setError(err.message);
@@ -185,7 +192,9 @@ const BookingWidget = ({ code, booking, accent, onAccent }) => {
               </p>
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              {booked.emailSent ? (
+              {booked.notice ? (
+                booked.notice
+              ) : booked.emailSent ? (
                 <>
                   We sent the confirmation to <strong className="text-[#263646] dark:text-white">{booked.email}</strong>.
                 </>

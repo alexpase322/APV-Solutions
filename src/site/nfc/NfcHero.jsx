@@ -61,8 +61,8 @@ export function NfcHero() {
               <Button to={SHOP_PATH} size="lg">
                 Order your card
               </Button>
-              <Button to="#how-it-works" variant="secondary" size="lg">
-                How it works
+              <Button to="#demo" variant="secondary" size="lg">
+                Try the demo
               </Button>
             </motion.div>
             <motion.p {...heroReveal(0.82)} className="mt-6 text-[15px] text-ink-200">

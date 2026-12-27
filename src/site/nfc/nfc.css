@@ -99,3 +99,14 @@
     transform: scale(1);
   }
 }
+
+/* Demo phone: the real card is drawn on a big screen but must look like on a phone, without its desktop styles */
+.nfc-demo-card .sm\:rounded-3xl {
+  border-radius: 0;
+}
+.nfc-demo-card .sm\:shadow-xl {
+  box-shadow: none;
+}
+.nfc-demo-card .sm\:flex-row {
+  flex-direction: column;
+}

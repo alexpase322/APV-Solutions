@@ -84,9 +84,10 @@ const ActionButton = ({ href, icon, label, external }) => {
  * @param {string} [props.vcardHref] Download link for "Save contact" (omit in previews)
  * @param {string} [props.shareUrl]  Public URL used by the Share button
  * @param {boolean} [props.preview]  Renders non-interactive (editor preview)
+ * @param {string} [props.headingAs]  Tag of the person's name, when the card is not the whole page
  * @param {React.ReactNode} [props.children] Extra sections shown after the quick actions (booking widget…)
  */
-const CardProfile = ({ profile, vcardHref, shareUrl, preview = false, children }) => {
+const CardProfile = ({ profile, vcardHref, shareUrl, preview = false, headingAs: Heading = 'h1', children }) => {
   const [copied, setCopied] = useState(false);
   // Image of a custom button currently shown full screen ({ src, title }), if any
   const [openImage, setOpenImage] = useState(null);
@@ -194,7 +195,7 @@ const CardProfile = ({ profile, vcardHref, shareUrl, preview = false, children }
           )}
         </div>
 
-        <h1 className="text-2xl font-bold leading-tight text-[#263646] dark:text-white">{p.fullName || 'Your Name'}</h1>
+        <Heading className="text-2xl font-bold leading-tight text-[#263646] dark:text-white [overflow-wrap:anywhere]">{p.fullName || 'Your Name'}</Heading>
         {subtitle && <p className="mt-1 text-gray-600 dark:text-gray-300">{subtitle}</p>}
         {p.bio && <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-gray-600 dark:text-gray-300">{p.bio}</p>}
 

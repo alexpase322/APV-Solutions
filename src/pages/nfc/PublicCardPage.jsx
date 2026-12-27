@@ -6,7 +6,8 @@ import { api, vcardUrl } from '../../lib/api';
 import useNoIndex from '../../hooks/useNoIndex';
 import useCardTheme from '../../hooks/useCardTheme';
 import BookingWidget from '../../components/nfc/BookingWidget';
-import { luminance, readableOn } from '../../lib/nfc';
+import { bookingAccent, cardPageClass } from '../../components/nfc/cardPage';
+import { readableOn } from '../../lib/nfc';
 
 const PAGE_BG = { light: '#F8F9FA', dark: '#0b1119' };
 
@@ -57,14 +58,6 @@ const PublicCardPage = () => {
     };
   }, [code]);
 
-  /*
-   * The card follows the client's theme, not the site's. <html class="apv-site"> sets light text, a dark
-   * color-scheme and dark autofill colors globally, so pin what the card was designed against:
-   * navy text + light controls on a light card, light text + dark controls at night, and the browser's own
-   * autofill colors in the booking form.
-   */
-  const pageClass = `${dark ? 'dark' : ''} min-h-screen bg-[#F8F9FA] dark:bg-[#0b1119] text-[#263646] dark:text-gray-100 [color-scheme:light] dark:[color-scheme:dark] [&_:is(input,textarea):autofill]:[-webkit-text-fill-color:currentColor] [&_:is(input,textarea):autofill]:[caret-color:auto] [&_:is(input,textarea):autofill]:shadow-none`;
-
   // Loading / error screens are APV chrome (dark), not the client's card
   const chromeClass = 'relative isolate min-h-screen overflow-hidden bg-ink-900 text-ink-50';
 
@@ -106,12 +99,10 @@ const PublicCardPage = () => {
 
   const { card } = state;
   const shareUrl = `${window.location.origin}/c/${card.code}`;
-  // Same rule as the card's main button: a very dark accent is inverted at night so it stays visible
-  const rawAccent = /^#[0-9a-f]{6}$/i.test(card.profile?.accentColor || '') ? card.profile.accentColor : '#263646';
-  const accent = dark && luminance(rawAccent) < 0.08 ? '#F3F4F6' : rawAccent;
+  const accent = bookingAccent(card.profile?.accentColor, dark);
 
   return (
-    <main className={`${pageClass} sm:py-10`}>
+    <main className={`${cardPageClass(dark)} min-h-screen sm:py-10`}>
       <CardProfile profile={card.profile} vcardHref={vcardUrl(card.code)} shareUrl={shareUrl}>
         {card.booking && <BookingWidget code={card.code} booking={card.booking} accent={accent} onAccent={readableOn(accent)} />}
       </CardProfile>

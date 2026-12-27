@@ -3,14 +3,19 @@ import { PlusIcon } from '@phosphor-icons/react';
 import { formatMoney } from '../../lib/money';
 import { productById } from '../../lib/products';
 import { cn } from '../lib/cn';
+import { Stars } from '../reviews/Stars';
+import { averageText, reviewCount } from '../reviews/text';
 import { SpotlightCard } from '../ui/Cards';
 import { Tag } from '../ui/primitives';
 import { ProductArt } from './ProductArt';
 import { QuantityStepper } from './QuantityStepper';
 import { setQuantity } from './cart';
 
-/** Product for sale. Kits (several NFC products together) take the full width of the grid. */
-export function ProductCard({ product, qty, canAddMore }) {
+/**
+ * Product for sale. Kits (several NFC products together) take the full width of the grid.
+ * `rating` ({ average, count }) is undefined until the product has published reviews.
+ */
+export function ProductCard({ product, qty, canAddMore, rating, onShowReviews }) {
   const [photoFailed, setPhotoFailed] = useState(false);
   const kit = product.contents.reduce((n, c) => n + c.qty, 0) > 1;
   const photo = product.imageUrl && !photoFailed;
@@ -38,6 +43,17 @@ export function ProductCard({ product, qty, canAddMore }) {
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h2 className="text-xl font-semibold tracking-[-0.025em] text-ink-50">{product.name}</h2>
+        {rating && (
+          <button
+            type="button"
+            onClick={onShowReviews}
+            className="group mt-2 inline-flex min-h-6 w-fit items-center gap-2 rounded-md text-sm text-ink-200 transition-colors hover:text-ink-50"
+          >
+            <Stars value={rating.average} />
+            <span className="nums font-medium text-ink-50">{averageText(rating.average)}</span>
+            <span className="underline-offset-4 group-hover:underline">{reviewCount(rating.count)}</span>
+          </button>
+        )}
         {product.description && <p className="mt-2 text-[15px] leading-relaxed text-ink-200">{product.description}</p>}
         {kit && (
           <ul aria-label="Includes" className="mt-4 flex flex-wrap gap-1.5">

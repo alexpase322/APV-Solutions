@@ -4,6 +4,7 @@ import TechSection from '../home/TechSection';
 import ExpertiseSection from '../home/ExpertiseSection';
 import WhoWeAreSection from '../home/WhoWeAreSection';
 import PortfolioPreviewSection from '../home/PortfolioPreviewSection';
+import ReviewsSection from '../home/ReviewsSection';
 import HowWeWorkSection from '../home/HowWeWorkSection';
 import TeamSection from '../home/TeamSection';
 import ContactSection from '../home/ContactSection';
@@ -21,6 +22,7 @@ export default function HomePage() {
       <ExpertiseSection />
       <WhoWeAreSection />
       <PortfolioPreviewSection />
+      <ReviewsSection />
       <HowWeWorkSection />
       <TeamSection />
       <ContactSection />

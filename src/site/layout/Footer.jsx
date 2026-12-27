@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { ArrowUpIcon, EnvelopeSimpleIcon, MapPinIcon, PauseIcon, PhoneIcon, PlayIcon } from '@phosphor-icons/react';
+import { GoogleReviewLink } from '../reviews/GoogleReviewLink';
 import { CONTACT_PATH, FOOTER_SERVICES, NAV_LINKS, SITE, SOCIALS } from '../lib/site';
 import { Container, PulseDot } from '../ui/primitives';
 import { Logo } from '../ui/Logo';
@@ -65,6 +66,7 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
+            <GoogleReviewLink className="mt-6" />
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">

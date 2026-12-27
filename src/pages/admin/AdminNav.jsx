@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { CreditCard, Inbox, Package, ShoppingBag, Store } from 'lucide-react';
+import { CreditCard, Inbox, Package, ShoppingBag, Star, Store } from 'lucide-react';
 import { api } from '../../lib/api';
 
 const TABS = [
@@ -9,9 +9,10 @@ const TABS = [
   { to: '/admin/resellers', label: 'Resellers', icon: Store },
   { to: '/admin/requests', label: 'Requests', icon: Inbox, badge: 'pendingRequests' },
   { to: '/admin/store', label: 'Online store', icon: ShoppingBag },
+  { to: '/admin/reviews', label: 'Reviews', icon: Star, badge: 'pendingReviews' },
 ];
 
-/** Section tabs for the super admin. Shows what is waiting: orders to ship and reseller requests. */
+/** Section tabs for the super admin. Shows what is waiting: orders to ship, reseller requests and reviews. */
 const AdminNav = ({ refreshKey }) => {
   const [counts, setCounts] = useState({});
 

@@ -21,6 +21,9 @@ export const whatsappHref = (message) => `${SITE.whatsappHref}?text=${encodeURIC
 
 export const SHOP_PATH = '/shop';
 
+/** Google's "write a review" page of APV's Business Profile (also in the emails: APV-back → src/config/reviews.js). */
+export const GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJ-c5pfX_HwogRPoXM1ABDbkI';
+
 export const APP_LINKS = { login: '/login' };
 
 export const NAV_LINKS = [

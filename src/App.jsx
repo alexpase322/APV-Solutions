@@ -18,6 +18,7 @@ const NotFoundPage = lazy(() => import('./site/pages/NotFoundPage'));
 // NFC cards app
 const PublicCardPage = lazy(() => import('./pages/nfc/PublicCardPage'));
 const ManageAppointmentPage = lazy(() => import('./pages/nfc/ManageAppointmentPage'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const ActivatePage = lazy(() => import('./pages/auth/ActivatePage'));
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
@@ -31,6 +32,7 @@ const ResellerDetailPage = lazy(() => import('./pages/admin/ResellerDetailPage')
 const RequestsPage = lazy(() => import('./pages/admin/RequestsPage'));
 const OrdersPage = lazy(() => import('./pages/admin/OrdersPage'));
 const StorePage = lazy(() => import('./pages/admin/StorePage'));
+const ReviewsPage = lazy(() => import('./pages/admin/ReviewsPage'));
 const ResellerPage = lazy(() => import('./pages/reseller/ResellerPage'));
 const ResellerCardEditPage = lazy(() => import('./pages/reseller/ResellerCardEditPage'));
 
@@ -57,6 +59,8 @@ function App() {
             <Route path="/c/:code" element={<PublicCardPage />} />
             {/* Link from the booking confirmation email */}
             <Route path="/appointment" element={<ManageAppointmentPage />} />
+            {/* Personal link to write a review */}
+            <Route path="/review" element={<ReviewPage />} />
 
             {/* Auth */}
             <Route path="/login" element={<LoginPage />} />
@@ -136,6 +140,14 @@ function App() {
               element={
                 <ProtectedRoute role="superadmin">
                   <StorePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/reviews"
+              element={
+                <ProtectedRoute role="superadmin">
+                  <ReviewsPage />
                 </ProtectedRoute>
               }
             />
