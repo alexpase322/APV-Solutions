@@ -8,12 +8,11 @@ import { inputClass } from '../../components/nfc/ui';
 import { ACCENT_PRESETS, initials, readableOn } from '../../lib/nfc';
 import { cn } from '../lib/cn';
 import { EASE_OUT_EXPO } from '../lib/motion';
-import { SHOP_PATH } from '../lib/site';
 import { Button } from '../ui/Button';
-import { Container, Reveal, Section, SectionHeading } from '../ui/primitives';
-import { PhoneFrame } from './Phone';
+import { PhoneFrame } from '../nfc/Phone';
+import { useFitScale } from '../nfc/hooks';
 import { DEMO_SAMPLES, DEMO_VISITOR, customize, demoBooking, describeAction } from './demo';
-import { useFitScale } from './hooks';
+import '../nfc/nfc.css';
 
 const SAVE_CONTACT = '#save-contact';
 const PHONE = { width: 340, height: 700, bezel: 18 };
@@ -21,8 +20,11 @@ const CARD_WIDTH = 366; // the card is drawn as on a common phone and scaled to 
 
 const BLANK = { name: '', title: '', color: '' };
 
-/** The real digital card inside a phone, to touch and personalize. Nothing is sent or saved. */
-export function CardDemo() {
+/**
+ * "What people see when they tap": the real digital card inside a phone, to touch and personalize.
+ * Nothing is sent or saved. `canOrder` adds the way back to the products.
+ */
+export function CardDemo({ canOrder }) {
   const [sampleId, setSampleId] = useState(DEMO_SAMPLES[0].id);
   const [own, setOwn] = useState(BLANK);
   const sample = DEMO_SAMPLES.find((s) => s.id === sampleId);
@@ -32,71 +34,74 @@ export function CardDemo() {
   const set = (key) => (e) => setOwn((o) => ({ ...o, [key]: e.target.value }));
 
   return (
-    <Section id="demo" aria-labelledby="nfc-demo-title" className="isolate overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute right-0 top-1/2 size-[56rem] -translate-y-1/2 translate-x-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(148,163,120,0.14),transparent)]" />
-      </div>
-      <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="min-w-0 lg:col-span-6">
-            <SectionHeading
-              id="nfc-demo-title"
-              eyebrow="Try it"
-              title="This is what people see *when they tap*"
-              description="Touch it like on your phone: save the contact, open the links, book a test appointment."
-            />
+    <section
+      id="demo"
+      aria-labelledby="demo-title"
+      className="relative isolate mt-20 grid gap-y-8 sm:mt-24 sm:overflow-hidden sm:rounded-4xl sm:border sm:border-white/[0.07] sm:bg-white/[0.02] sm:p-10 lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-10 lg:px-14 lg:py-12"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute right-0 top-1/2 -z-10 hidden size-[48rem] -translate-y-1/2 translate-x-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(148,163,120,0.16),transparent)] sm:block"
+      />
 
-            <Reveal className="mt-10 max-w-lg">
-              <div role="group" aria-label="Sample cards" className="flex flex-wrap gap-2">
-                {DEMO_SAMPLES.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-pressed={s.id === sampleId}
-                    onClick={() => setSampleId(s.id)}
-                    className={cn(
-                      'h-11 rounded-full border px-5 text-[15px] font-medium transition-colors',
-                      s.id === sampleId
-                        ? 'border-sage-300 bg-sage-300 text-ink-950'
-                        : 'border-white/10 bg-white/[0.03] text-ink-100 hover:border-white/20 hover:bg-white/[0.07] hover:text-ink-50',
-                    )}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+      <div className="min-w-0 max-w-lg lg:col-span-6 lg:row-start-2">
+        <h2 id="demo-title" className="text-3xl font-semibold tracking-[-0.035em] text-ink-50 sm:text-4xl">
+          This is what people see when they tap
+        </h2>
+        <p className="mt-4 text-base leading-relaxed text-ink-200">
+          Every product opens a card like this one. Touch it like on your phone: save the contact, open the links, book a test appointment.
+        </p>
 
-              <h3 className="mt-9 text-lg font-semibold tracking-[-0.02em] text-ink-50">See it with your name</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <DemoField id={`${id}-name`} label="Name" value={own.name} onChange={set('name')} placeholder={sample.profile.fullName} maxLength={40} />
-                <DemoField id={`${id}-title`} label="Job title" value={own.title} onChange={set('title')} placeholder={sample.profile.jobTitle} maxLength={40} />
-              </div>
-              <fieldset className="mt-5">
-                <legend className="mb-2 text-sm font-medium text-ink-100">Color</legend>
-                <div className="-ml-1 flex flex-wrap gap-1">
-                  {ACCENT_PRESETS.map((color) => (
-                    <Swatch key={color} name={`${id}-color`} color={color} checked={profile.accentColor === color} onChange={set('color')} />
-                  ))}
-                </div>
-              </fieldset>
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Button to={SHOP_PATH}>Order your card</Button>
-                {changed && (
-                  <button type="button" onClick={() => setOwn(BLANK)} className="inline-flex min-h-11 items-center gap-2 text-[15px] text-ink-200 transition-colors hover:text-ink-50">
-                    <ArrowCounterClockwiseIcon className="size-4" aria-hidden="true" /> Back to the sample
-                  </button>
-                )}
-              </div>
-              <p className="mt-5 text-sm leading-relaxed text-ink-200">Sample people and businesses. Nothing you type here is sent or saved.</p>
-            </Reveal>
-          </div>
-
-          <Reveal className="min-w-0 lg:col-span-6">
-            <DemoPhone key={sampleId} sample={sample} profile={profile} />
-          </Reveal>
+        <div role="group" aria-label="Sample cards" className="mt-7 flex flex-wrap gap-2">
+          {DEMO_SAMPLES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={s.id === sampleId}
+              onClick={() => setSampleId(s.id)}
+              className={cn(
+                'h-11 rounded-full border px-3 text-sm font-medium transition-colors sm:px-5 sm:text-[15px]',
+                s.id === sampleId
+                  ? 'border-sage-300 bg-sage-300 text-ink-950'
+                  : 'border-white/10 bg-white/[0.03] text-ink-100 hover:border-white/20 hover:bg-white/[0.07] hover:text-ink-50',
+              )}
+            >
+              {s.label}
+            </button>
+          ))}
         </div>
-      </Container>
-    </Section>
+
+        <h3 className="mt-8 text-lg font-semibold tracking-[-0.02em] text-ink-50">See it with your name</h3>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+          <DemoField id={`${id}-name`} label="Name" value={own.name} onChange={set('name')} placeholder={sample.profile.fullName} maxLength={40} />
+          <DemoField id={`${id}-title`} label="Job title" value={own.title} onChange={set('title')} placeholder={sample.profile.jobTitle} maxLength={40} />
+        </div>
+        <fieldset className="mt-5">
+          <legend className="mb-2 text-sm font-medium text-ink-100">Color</legend>
+          <div className="-ml-1 flex flex-wrap sm:-ml-1.5">
+            {ACCENT_PRESETS.map((color) => (
+              <Swatch key={color} name={`${id}-color`} color={color} checked={profile.accentColor === color} onChange={set('color')} />
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div className="min-w-0 self-center lg:col-span-6 lg:col-start-7 lg:row-span-4 lg:row-start-1">
+        <DemoPhone key={sampleId} sample={sample} profile={profile} />
+      </div>
+
+      <div className="min-w-0 lg:col-span-6 lg:row-start-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden">
+          {canOrder && <Button to="#products">Choose your product</Button>}
+          {changed && (
+            <button type="button" onClick={() => setOwn(BLANK)} className="inline-flex min-h-11 items-center gap-2 text-[15px] text-ink-200 transition-colors hover:text-ink-50">
+              <ArrowCounterClockwiseIcon className="size-4" aria-hidden="true" /> Back to the sample
+            </button>
+          )}
+        </div>
+        <p className="mt-5 text-sm leading-relaxed text-ink-200">Sample people and businesses. Nothing you type here is sent or saved.</p>
+      </div>
+    </section>
   );
 }
 
@@ -124,7 +129,7 @@ const COLOR_NAMES = {
 
 function Swatch({ name, color, checked, onChange }) {
   return (
-    <label className="grid size-11 cursor-pointer place-items-center rounded-full has-focus-visible:outline-2 has-focus-visible:outline-sage-300">
+    <label className="grid size-10 cursor-pointer place-items-center rounded-full sm:size-11 has-focus-visible:outline-2 has-focus-visible:outline-sage-300">
       <input type="radio" name={name} value={color} checked={checked} onChange={onChange} className="sr-only" />
       <span className="sr-only">{COLOR_NAMES[color] || color}</span>
       <span

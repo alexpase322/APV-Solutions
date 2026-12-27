@@ -4,13 +4,16 @@ import { ReviewCard } from '../reviews/ReviewCard';
 import { Stars } from '../reviews/Stars';
 import { HOW_REVIEWS_WORK, averageText, reviewCount } from '../reviews/text';
 
-/** Customer reviews below the products: averages on the left, the list (of everything or one product) on the right. */
+/**
+ * Customer reviews below the products: averages on the left, the list (of everything or one product) on the right.
+ * Without scroll anchoring: filtering changes the list while the page is scrolling to it.
+ */
 export function ShopReviews({ ref, reviews, product, onShowAll }) {
   const { summary, items, stale, hasMore, more, loadingMore } = reviews;
   if (!summary?.count) return null;
 
   return (
-    <section ref={ref} id="reviews" aria-labelledby="reviews-title" className="scroll-mt-28 pt-20 sm:pt-24">
+    <section ref={ref} id="reviews" aria-labelledby="reviews-title" className="mt-20 [overflow-anchor:none] sm:mt-24">
       <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:sticky lg:top-28 lg:col-span-4">
           <h2 id="reviews-title" className="text-3xl font-semibold tracking-[-0.035em] text-ink-50 sm:text-4xl">

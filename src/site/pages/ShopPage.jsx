@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowDownIcon, InfoIcon, WhatsappLogoIcon } from '@phosphor-icons/react';
 import { api } from '../../lib/api';
@@ -8,10 +8,13 @@ import { setChatSuppressed } from '../assistant/chat';
 import { cn } from '../lib/cn';
 import { EASE_OUT_EXPO } from '../lib/motion';
 import { whatsappHref } from '../lib/site';
+import { CardDemo } from '../shop/CardDemo';
+import { DemoTile } from '../shop/DemoTile';
 import { OrderSummary } from '../shop/OrderSummary';
 import { ProductCard } from '../shop/ProductCard';
 import { ShopReviews } from '../shop/ShopReviews';
 import { canAdd, keepOnly, unitsByType, useCart } from '../shop/cart';
+import { demoTileIndex, isKit } from '../shop/grid';
 import { useShippingQuote } from '../shop/shipping';
 import { useReviews } from '../reviews/useReviews';
 import { Aurora, Container, Eyebrow, Seo, SplitText } from '../ui/primitives';
@@ -74,6 +77,12 @@ export default function ShopPage() {
   const count = lines.reduce((n, { qty }) => n + qty, 0);
   const hasProducts = status === 'ready' && catalog.products.length > 0;
   const freeShipping = Boolean(catalog) && catalog.freeShippingCents !== null && subtotalCents >= catalog.freeShippingCents;
+  const tileAt = hasProducts ? demoTileIndex(catalog.products) : -1;
+  const tile = (
+    <li className="hidden sm:block">
+      <DemoTile />
+    </li>
+  );
   const askZip = Boolean(catalog?.enabled && catalog.zipShipping) && count > 0 && !freeShipping;
   const shipping = useShippingQuote(askZip);
 
@@ -89,6 +98,13 @@ export default function ShopPage() {
     setChatSuppressed('cart', showBar && window.matchMedia('(max-width: 63.99rem)').matches);
     return () => setChatSuppressed('cart', false);
   }, [showBar]);
+
+  // Arriving at /shop#demo: the products load above it and push it down, so go to it again
+  const navigate = useNavigate();
+  useEffect(() => {
+    const { hash, search } = window.location;
+    if (status !== 'loading' && hash === '#demo' && window.scrollY > 0) navigate({ search, hash }, { replace: true });
+  }, [status, navigate]);
 
   // Coming back from Stripe with the browser's back button restores this page as it was: unlock the button
   useEffect(() => {
@@ -161,7 +177,7 @@ export default function ShopPage() {
           />
           <motion.p {...rise(0.35)} className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-200">
             Pick your NFC products. We program them with your digital profile before shipping, and you get an email to activate your account and fill it in.{' '}
-            <Link to="/nfc#demo" className="font-medium text-sage-300 underline decoration-sage-300/40 underline-offset-[5px] transition-colors hover:text-sage-200">
+            <Link to="#demo" className="font-medium text-sage-300 underline decoration-sage-300/40 underline-offset-[5px] transition-colors hover:text-sage-200">
               Try the demo
             </Link>
           </motion.p>
@@ -173,7 +189,7 @@ export default function ShopPage() {
           </p>
         )}
 
-        <div className="mt-10 sm:mt-12">
+        <div id="products" className="mt-10 sm:mt-12">
           {status === 'loading' && <ShopSkeleton />}
           {status === 'error' && (
             <ShopNotice title="We couldn't load the products" text="Check your connection and try again, or order with us on WhatsApp.">
@@ -189,10 +205,10 @@ export default function ShopPage() {
             <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7 xl:col-span-8">
                 <ul aria-label="Products" className="grid gap-5 sm:grid-cols-2">
-                  {catalog.products.map((product) => {
-                    const kit = product.contents.reduce((n, c) => n + c.qty, 0) > 1;
-                    return (
-                      <li key={product.id} className={cn(kit && 'sm:col-span-2')}>
+                  {catalog.products.map((product, i) => (
+                    <Fragment key={product.id}>
+                      {i === tileAt && tile}
+                      <li className={cn(isKit(product) && 'sm:col-span-2')}>
                         <ProductCard
                           product={product}
                           qty={cart[product.id] || 0}
@@ -201,8 +217,9 @@ export default function ShopPage() {
                           onShowReviews={() => showReviews(product)}
                         />
                       </li>
-                    );
-                  })}
+                    </Fragment>
+                  ))}
+                  {tileAt === catalog.products.length && tile}
                 </ul>
                 <p className="mt-6 flex gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4 text-[15px] leading-relaxed text-ink-200">
                   <InfoIcon weight="fill" className="mt-0.5 size-5 shrink-0 text-gold-400" aria-hidden="true" />
@@ -246,6 +263,8 @@ export default function ShopPage() {
             </div>
           )}
         </div>
+
+        <CardDemo canOrder={hasProducts} />
 
         {hasProducts && <ShopReviews ref={reviewsRef} reviews={reviews} product={reviewsOf} onShowAll={() => setReviewsOf(null)} />}
       </Container>

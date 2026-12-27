@@ -3,7 +3,6 @@ import { Button } from '../ui/Button';
 import { CtaBand } from '../ui/PageBlocks';
 import { Seo } from '../ui/primitives';
 import { Audience } from '../nfc/Audience';
-import { CardDemo } from '../nfc/CardDemo';
 import { NFC_CTA, NFC_SEO } from '../nfc/content';
 import { Faq } from '../nfc/Faq';
 import { Features } from '../nfc/Features';
@@ -17,7 +16,6 @@ export default function NfcPage() {
     <>
       <Seo title={NFC_SEO.title} description={NFC_SEO.description} path={NFC_SEO.path} />
       <NfcHero />
-      <CardDemo />
       <HowItWorks />
       <Features />
       <Audience />

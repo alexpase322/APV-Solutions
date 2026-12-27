@@ -1,5 +1,5 @@
 /**
- * Data and rules of the card demo on /nfc. No imports, so it can be tested on its own (tests/cardDemo.test.js).
+ * Data and rules of the card demo in the shop. No imports, so it can be tested on its own (tests/cardDemo.test.js).
  * People and businesses are made up: 555-01xx phone numbers and example.com are reserved for that.
  */
 

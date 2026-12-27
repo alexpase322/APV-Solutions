@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEMO_SAMPLES, customize, demoBooking, describeAction } from '../src/site/nfc/demo.js';
+import { DEMO_SAMPLES, customize, demoBooking, describeAction } from '../src/site/shop/demo.js';
 
 const realtor = DEMO_SAMPLES[0];
 

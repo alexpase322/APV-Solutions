@@ -8,6 +8,7 @@ import { averageText, reviewCount } from '../reviews/text';
 import { SpotlightCard } from '../ui/Cards';
 import { Tag } from '../ui/primitives';
 import { ProductArt } from './ProductArt';
+import { isKit } from './grid';
 import { QuantityStepper } from './QuantityStepper';
 import { setQuantity } from './cart';
 
@@ -17,7 +18,7 @@ import { setQuantity } from './cart';
  */
 export function ProductCard({ product, qty, canAddMore, rating, onShowReviews }) {
   const [photoFailed, setPhotoFailed] = useState(false);
-  const kit = product.contents.reduce((n, c) => n + c.qty, 0) > 1;
+  const kit = isKit(product);
   const photo = product.imageUrl && !photoFailed;
 
   return (
