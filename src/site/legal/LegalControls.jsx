@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArticleIcon, CheckIcon, FingerprintIcon, LinkSimpleIcon } from '@phosphor-icons/react';
+import { ArrowUUpLeftIcon, ArticleIcon, CheckIcon, FingerprintIcon, LinkSimpleIcon } from '@phosphor-icons/react';
 import { cn } from '../lib/cn';
 import { SPRING_SNAPPY } from '../lib/motion';
 import { DOC_KEYS, LANGS, LANG_NAMES, SHORT_TITLES, UI, docTitle } from './legalDocs';
@@ -41,7 +41,7 @@ export function LegalLink({ doc, lang, className, children, hrefLang, contentLan
   );
 }
 
-const DOC_ICONS = { terms: ArticleIcon, privacy: FingerprintIcon };
+const DOC_ICONS = { terms: ArticleIcon, privacy: FingerprintIcon, returns: ArrowUUpLeftIcon };
 
 const SWITCH =
   'relative flex items-center gap-1 rounded-full border border-white/[0.08] bg-ink-850/70 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md';
@@ -64,7 +64,7 @@ function ActivePill({ layoutId }) {
   );
 }
 
-/** Terms / Privacy switch. */
+/** Terms / Privacy / Returns switch. The full titles only fit on wide screens. */
 export function DocSwitch({ className }) {
   const { doc: currentDoc, lang } = useLegalNav();
   const ui = UI[lang];
@@ -74,13 +74,13 @@ export function DocSwitch({ className }) {
         const active = doc === currentDoc;
         const Icon = DOC_ICONS[doc];
         return (
-          <LegalLink key={doc} doc={doc} lang={lang} className={cn(switchOption(active), 'min-w-0 flex-1 sm:flex-none')}>
+          <LegalLink key={doc} doc={doc} lang={lang} className={cn(switchOption(active), 'min-w-0 flex-auto max-sm:px-2 sm:flex-none')}>
             {active && <ActivePill layoutId="legal-doc-pill" />}
-            <Icon weight={active ? 'bold' : 'regular'} className="size-4 shrink-0" aria-hidden="true" />
-            <span aria-hidden="true" className="truncate sm:hidden">
+            <Icon weight={active ? 'bold' : 'regular'} className="size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
+            <span aria-hidden="true" className="truncate xl:hidden">
               {SHORT_TITLES[doc][lang]}
             </span>
-            <span className="max-sm:sr-only">{docTitle(doc, lang)}</span>
+            <span className="max-xl:sr-only">{docTitle(doc, lang)}</span>
           </LegalLink>
         );
       })}

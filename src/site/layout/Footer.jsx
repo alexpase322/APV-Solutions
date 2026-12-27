@@ -130,7 +130,7 @@ export default function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link to="/legal" className="transition-colors hover:text-sage-300">
-              Legal · Terms & Privacy
+              Legal · Terms, Privacy & Returns
             </Link>
             <button
               type="button"

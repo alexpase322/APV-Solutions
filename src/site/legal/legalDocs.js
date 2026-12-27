@@ -1,19 +1,26 @@
 /**
  * Legal page content. The documents themselves (wording, sections, dates) come from `src/lib/legal.js`,
  * the single source of truth; this file only adds the redesign's UI copy and turns each document into
- * renderable blocks (headings with ids, paragraphs, bullet lists, callouts and inline links).
+ * renderable blocks (headings with ids, paragraphs, lists, tables, callouts and inline links).
  */
-import { LABELS, LEGAL_DOCS } from '../../lib/legal';
+import { LABELS, LEGAL_DOCS } from '../../lib/legal.js';
 
-export const DOC_KEYS = ['terms', 'privacy'];
+export const DOC_KEYS = ['terms', 'privacy', 'returns'];
 export const LANGS = ['en', 'es'];
 
-/** Anything that isn't "privacy" shows the Terms. */
-export const normalizeDoc = (value) => (value?.trim().toLowerCase() === 'privacy' ? 'privacy' : 'terms');
+/** An unknown document shows the Terms. */
+export const normalizeDoc = (value) => {
+  const doc = value?.trim().toLowerCase();
+  return DOC_KEYS.includes(doc) ? doc : 'terms';
+};
 /** "es", "es-CO"… show Spanish; anything else English. */
 export const normalizeLang = (value) => (value?.trim().toLowerCase().startsWith('es') ? 'es' : 'en');
 
-export const otherDoc = (doc) => (doc === 'terms' ? 'privacy' : 'terms');
+/** The rest of the documents, starting with the one after `doc`. */
+export const otherDocs = (doc) => {
+  const i = DOC_KEYS.indexOf(doc);
+  return [...DOC_KEYS.slice(i + 1), ...DOC_KEYS.slice(0, i)];
+};
 export const otherLang = (lang) => (lang === 'en' ? 'es' : 'en');
 
 /** "4" → "04"; "4.2" stays as is. */
@@ -26,6 +33,7 @@ export const docTitle = (doc, lang) => LEGAL_DOCS[doc][lang].title;
 export const SHORT_TITLES = {
   terms: { en: 'Terms', es: 'Términos' },
   privacy: { en: 'Privacy', es: 'Privacidad' },
+  returns: { en: 'Returns', es: 'Devoluciones' },
 };
 
 export const LANG_NAMES = { en: 'English', es: 'Español' };
@@ -112,6 +120,18 @@ export const SEO = {
         'Política de Privacidad de APV Business Solutions LLC: qué información recopilamos, cómo la usamos, compartimos y protegemos, cómo funcionan las integraciones con TikTok, Instagram y Facebook, y sus derechos.',
     },
   },
+  returns: {
+    en: {
+      title: 'Return and Refund Policy — APV Business Solutions',
+      description:
+        'How to cancel, return or exchange an NFC card, bracelet, keychain or kit from APV Business Solutions LLC: 14 days to change your mind, 30 days to report damage, and when you get your refund.',
+    },
+    es: {
+      title: 'Política de Devoluciones y Reembolsos — APV Business Solutions',
+      description:
+        'Cómo cancelar, devolver o cambiar una tarjeta, manilla, llavero o kit NFC de APV Business Solutions LLC: 14 días si cambia de opinión, 30 días para avisar de un daño y cuándo recibe su reembolso.',
+    },
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -166,8 +186,9 @@ export function tokenize(text) {
 }
 
 /**
- * Blocks: `{ type: 'h2' | 'h3', text }`, `{ type: 'p', text, callout }`, `{ type: 'ul', items: [text] }`
- * and `{ type: 'lines', lines: [text] }` (the closing contact block).
+ * Blocks: `{ type: 'h2' | 'h3', text }`, `{ type: 'p', text, callout }`, `{ type: 'ul' | 'ol', items: [text] }`,
+ * `{ type: 'stats', stats: [{ value, text }] }`, `{ type: 'table', head: [text], rows: [[text]] }` and
+ * `{ type: 'lines', lines: [text] }` (the closing contact block).
  */
 function toBlocks(sections) {
   const blocks = [];
@@ -177,6 +198,11 @@ function toBlocks(sections) {
     let list = null;
     let address = null;
     for (const raw of section.paragraphs) {
+      if (typeof raw !== 'string') {
+        list = null;
+        blocks.push(raw.steps ? { type: 'ol', items: raw.steps } : raw.stats ? { type: 'stats', ...raw } : { type: 'table', ...raw });
+        continue;
+      }
       const text = raw.trim();
       if (address) {
         address.lines.push(text);
@@ -223,6 +249,12 @@ function textPieces(block) {
   switch (block.type) {
     case 'ul':
       return block.items.flatMap((item) => inline(item, true));
+    case 'ol':
+      return block.items.flatMap((item) => inline(item, false));
+    case 'stats':
+      return block.stats.flatMap(({ value, text }) => [value, text]);
+    case 'table':
+      return [...block.head, ...block.rows.flat()];
     case 'lines':
       return block.lines.flatMap((line) => inline(line, false));
     case 'p':

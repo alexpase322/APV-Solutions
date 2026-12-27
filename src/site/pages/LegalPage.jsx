@@ -8,7 +8,7 @@ import { LegalHero } from '../legal/LegalHero';
 import { LegalBody } from '../legal/LegalBody';
 
 /**
- * Terms of Service and Privacy Policy, in English and Spanish (`/legal?doc=terms|privacy&lang=en|es`).
+ * Terms, Privacy and Return policies, in English and Spanish (`/legal?doc=terms|privacy|returns&lang=en|es`).
  * The documents come from `src/lib/legal.js`.
  */
 export default function LegalPage() {

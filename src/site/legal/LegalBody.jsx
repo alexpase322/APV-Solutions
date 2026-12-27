@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { ArrowRightIcon, EnvelopeSimpleIcon, TranslateIcon } from '@phosphor-icons/react';
 import { Container, Reveal } from '../ui/primitives';
-import { LANG_NAMES, UI, docTitle, getDocMeta, getLegalDoc, otherDoc, otherLang } from './legalDocs';
+import { LANG_NAMES, UI, docTitle, getDocMeta, getLegalDoc, otherDocs, otherLang } from './legalDocs';
 import { useJumpToHeading, useReadingProgress, useScrollSpy } from './hooks';
 import { LegalLink } from './LegalControls';
 import { LegalProse } from './LegalProse';
@@ -49,31 +49,32 @@ export function LegalBody({ prepared, bodyRef }) {
 const ALSO_LINK =
   'group/also flex min-h-11 items-center justify-between gap-3 rounded-xl px-1 text-[14px] text-ink-100 transition-colors hover:text-ink-50';
 
-/** Sidebar footer: the other document, and this one in the other language. */
+/** Sidebar footer: the other documents, and this one in the other language. */
 function AlsoAvailable({ doc, lang }) {
   const ui = UI[lang];
-  const nextDoc = otherDoc(doc);
   const nextLang = otherLang(lang);
   return (
     <div>
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-200">{ui.alsoAvailable}</p>
       <ul className="mt-2 grid">
-        <li>
-          <LegalLink doc={nextDoc} lang={lang} className={ALSO_LINK}>
-            <span>{docTitle(nextDoc, lang)}</span>
-            <ArrowRightIcon
-              weight="bold"
-              aria-hidden="true"
-              className="size-4 text-sage-300 transition-transform duration-500 ease-out-expo group-hover/also:translate-x-1"
-            />
-          </LegalLink>
-        </li>
+        {otherDocs(doc).map((other) => (
+          <li key={other}>
+            <LegalLink doc={other} lang={lang} className={ALSO_LINK}>
+              <span>{docTitle(other, lang)}</span>
+              <ArrowRightIcon
+                weight="bold"
+                aria-hidden="true"
+                className="size-4 shrink-0 text-sage-300 transition-transform duration-500 ease-out-expo group-hover/also:translate-x-1"
+              />
+            </LegalLink>
+          </li>
+        ))}
         <li>
           <LegalLink doc={doc} lang={nextLang} hrefLang={nextLang} className={ALSO_LINK}>
             <span lang={nextLang}>
               {docTitle(doc, nextLang)} · {LANG_NAMES[nextLang]}
             </span>
-            <TranslateIcon weight="bold" aria-hidden="true" className="size-4 text-sage-300" />
+            <TranslateIcon weight="bold" aria-hidden="true" className="size-4 shrink-0 text-sage-300" />
           </LegalLink>
         </li>
       </ul>
@@ -81,10 +82,10 @@ function AlsoAvailable({ doc, lang }) {
   );
 }
 
-/** Legal contact card and a link card to the other document. */
+/** Legal contact card and a link card to the next document. */
 function NextSteps({ doc, lang }) {
   const ui = UI[lang];
-  const nextDoc = otherDoc(doc);
+  const [nextDoc] = otherDocs(doc);
   const next = getLegalDoc(nextDoc, lang);
   const { contact } = getDocMeta(doc, lang);
 

@@ -88,7 +88,7 @@ function ReadProgress({ progress, suffix, className }) {
   );
 }
 
-/** Desktop sidebar: sticky table of contents with reading progress. */
+/** Desktop sidebar: sticky table of contents with reading progress. Never taller than the screen: the list scrolls. */
 export function TocPanel({ items, active, progress, onJump, ui, footer }) {
   const scroller = useRef(null);
   const reduce = useReducedMotion();
@@ -106,23 +106,23 @@ export function TocPanel({ items, active, progress, onJump, ui, footer }) {
   }, [active, reduce]);
 
   return (
-    <nav aria-label={ui.onThisPage} className="surface overflow-hidden rounded-3xl">
-      <div className="flex items-center justify-between gap-4 px-5 pt-5">
+    <nav aria-label={ui.onThisPage} className="surface flex max-h-[calc(100dvh-8.5rem)] flex-col overflow-hidden rounded-3xl">
+      <div className="flex shrink-0 items-center justify-between gap-4 px-5 pt-5">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-sage-300">{ui.onThisPage}</p>
         <ReadProgress progress={progress} suffix={ui.read} />
       </div>
-      <div aria-hidden="true" className="mx-5 mt-3 h-[3px] overflow-hidden rounded-full bg-white/[0.06]">
+      <div aria-hidden="true" className="mx-5 mt-3 h-[3px] shrink-0 overflow-hidden rounded-full bg-white/[0.06]">
         <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-sage-300" />
       </div>
       <motion.div
         ref={scroller}
         layoutScroll
         data-lenis-prevent
-        className="relative mt-3 max-h-[calc(100dvh-21rem)] min-h-40 overflow-y-auto overscroll-contain px-2 pb-2"
+        className="relative mt-3 min-h-32 overflow-y-auto overscroll-contain px-2 pb-2"
       >
         <TocList items={items} active={active} progress={progress} onJump={onJump} pillId="legal-toc-pill" />
       </motion.div>
-      {footer && <div className="border-t border-white/[0.06] px-5 py-4">{footer}</div>}
+      {footer && <div className="shrink-0 border-t border-white/[0.06] px-5 py-4">{footer}</div>}
     </nav>
   );
 }

@@ -205,6 +205,10 @@ export function OrderSummary({ catalog, lines, units, subtotalCents, shipping, z
         By ordering you accept our{' '}
         <Link to="/legal?doc=terms&lang=en" className="text-ink-200 underline underline-offset-4 hover:text-sage-300">
           terms
+        </Link>{' '}
+        and{' '}
+        <Link to="/legal?doc=returns&lang=en" className="text-ink-200 underline underline-offset-4 hover:text-sage-300">
+          return and refund policy
         </Link>
         . Questions? {SITE.email}
       </p>

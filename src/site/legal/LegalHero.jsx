@@ -4,7 +4,7 @@ import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { cn } from '../lib/cn';
 import { EASE_OUT_EXPO, SPRING_SOFT } from '../lib/motion';
 import { Container, Eyebrow, Glow, GridBeams, PulseDot, SplitText } from '../ui/primitives';
-import { DOC_KEYS, UI, docTitle, getDocMeta, getLegalDoc } from './legalDocs';
+import { DOC_KEYS, UI, docTitle, getDocMeta, getLegalDoc, otherDocs } from './legalDocs';
 import { CopyLinkButton, DocSwitch, LangSwitch } from './LegalControls';
 
 const rise = (delay) => ({
@@ -128,14 +128,20 @@ function MetaItem({ label, children, className }) {
 }
 
 const FRONT = { x: 0, y: 34, rotate: -3, scale: 1, opacity: 1 };
-const BACK = { x: 78, y: 0, rotate: 5, scale: 0.9, opacity: 0.5 };
+/** The other documents, from front to back. */
+const BACK = [
+  { x: 62, y: 6, rotate: 3, scale: 0.92, opacity: 0.55 },
+  { x: 98, y: -16, rotate: 9, scale: 0.84, opacity: 0.3 },
+];
+const CARD_CODES = { terms: 'TOS', privacy: 'Privacy', returns: 'Returns' };
 /** Widths (%) of the placeholder text lines on each card; 0 is a paragraph gap. */
 const CARD_LINES = {
   terms: [92, 100, 86, 64, 0, 96, 100, 78, 0, 88, 52],
   privacy: [100, 90, 96, 58, 0, 84, 100, 94, 70, 0, 66],
+  returns: [96, 100, 72, 0, 90, 100, 60],
 };
 
-/** Two stacked document cards; the open one slides to the front. */
+/** The documents as a stack of cards; the open one slides to the front. */
 function DocStack({ doc: currentDoc, lang, className }) {
   const ref = useRef(null);
   const inView = useInView(ref, { amount: 0.3 });
@@ -147,20 +153,21 @@ function DocStack({ doc: currentDoc, lang, className }) {
       <div className="absolute inset-0 animate-float-slow">
         {DOC_KEYS.map((doc) => {
           const front = doc === currentDoc;
+          const depth = otherDocs(currentDoc).indexOf(doc);
           const { toc } = getLegalDoc(doc, lang);
           return (
             <motion.div
               key={doc}
               initial={false}
-              animate={front ? FRONT : BACK}
+              animate={front ? FRONT : BACK[depth]}
               transition={SPRING_SOFT}
-              style={{ zIndex: front ? 2 : 1 }}
+              style={{ zIndex: front ? 2 : 1 - depth }}
               className="surface absolute left-0 top-0 h-[300px] w-[270px] overflow-hidden rounded-3xl p-5 will-change-transform"
             >
               <div className="absolute inset-0 bg-grid-sm opacity-40 mask-fade-b" />
               <div className="relative flex items-center justify-between">
                 <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-sage-300">
-                  § {doc === 'terms' ? 'TOS' : 'Privacy'} · {lang}
+                  § {CARD_CODES[doc]} · {lang}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-200">
                   <PulseDot tone="gold" size="sm" />

@@ -3,6 +3,9 @@
 // Source: APV_Terms_of_Service_EN.docx, APV_Privacy_Policy_EN.docx,
 //         APV_Terminos_de_Servicio_ES.docx, APV_Politica_de_Privacidad_ES.docx
 // Effective Date: May 1, 2026.
+// The Return and Refund Policy lives in `legalReturns.js`.
+
+import { RETURNS } from './legalReturns.js';
 
 const META_EN = {
   effectiveDate: 'May 1, 2026',
@@ -781,12 +784,14 @@ export const LEGAL_DOCS = {
     en: PRIVACY_EN,
     es: PRIVACY_ES,
   },
+  returns: RETURNS,
 };
 
 export const LABELS = {
   en: {
     terms: 'Terms of Service',
     privacy: 'Privacy Policy',
+    returns: 'Return and Refund Policy',
     effectiveDate: 'Effective Date',
     lastUpdated: 'Last Updated',
     company: 'Company',
@@ -798,6 +803,7 @@ export const LABELS = {
   es: {
     terms: 'Términos de Servicio',
     privacy: 'Política de Privacidad',
+    returns: 'Política de Devoluciones y Reembolsos',
     effectiveDate: 'Fecha de Vigencia',
     lastUpdated: 'Última Actualización',
     company: 'Empresa',
