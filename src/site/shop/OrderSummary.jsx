@@ -178,10 +178,13 @@ export function OrderSummary({ catalog, lines, units, subtotalCents, shipping, z
             <LockSimpleIcon weight="fill" className="size-[18px]" aria-hidden="true" />
             {busy ? 'Opening secure payment…' : 'Continue to payment'}
           </button>
+          <p className="-mt-1 text-center text-sm leading-relaxed text-ink-100">
+            Next, on Stripe’s secure page: your email, phone, shipping address and card.
+          </p>
           <ul className="grid gap-2 text-[13px] leading-relaxed text-ink-200">
             <li className="flex gap-2">
               <CheckCircleIcon weight="fill" className="mt-0.5 size-4 shrink-0 text-sage-300" aria-hidden="true" />
-              You pay on Stripe. APV never sees your card number.
+              APV never sees your card number.
             </li>
             <li className="flex gap-2">
               <CheckCircleIcon weight="fill" className="mt-0.5 size-4 shrink-0 text-sage-300" aria-hidden="true" />
