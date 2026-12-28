@@ -186,7 +186,12 @@ export const PRODUCTS = [
 ];
 
 export const TEAM = [
-  { name: 'Alexander Pastrana Serrato', role: 'Co-Founder & Lead Developer', initials: 'APS' },
+  {
+    name: 'Alexander Pastrana Serrato',
+    role: 'Co-Founder & Lead Developer',
+    initials: 'APS',
+    photo: '/team/alexander-pastrana-serrato.jpeg',
+  },
   {
     name: 'Alexander Pastrana Villamil',
     role: 'Co-Founder & Chief Financial & Administrative Officer (CFAO) — Power BI Specialist',
